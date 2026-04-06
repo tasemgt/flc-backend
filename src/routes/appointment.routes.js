@@ -12,5 +12,6 @@ router.post('/', authorize('director'), ctrl.createAppointment)
 router.get('/:id', authorize(...all), ctrl.getAppointment)
 router.patch('/:id', authorize('director'), ctrl.updateAppointment)
 router.delete('/:id', authorize('director'), ctrl.deleteAppointment)
+router.patch('/:id/treat', authorize('director', 'nurse', 'caregiver'), ctrl.treatAppointment)
 
 module.exports = router

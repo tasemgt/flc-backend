@@ -40,6 +40,8 @@ const appointmentSchema = new mongoose.Schema(
       enum: ['pending', 'ongoing', 'completed', 'cancelled'],
       default: 'pending',
     },
+    treatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    treatedAt: { type: Date, default: null },
   },
   {
     timestamps: true,
@@ -51,7 +53,8 @@ const appointmentSchema = new mongoose.Schema(
 appointmentSchema.pre(/^find/, function (next) {
   this.populate({ path: 'consumer', select: 'firstName lastName lcNumber phone' })
     .populate({ path: 'staff', select: 'firstName lastName role' })
-    .populate({ path: 'agency', select: 'name' });
+    .populate({ path: 'agency', select: 'name' })
+    .populate({ path: 'treatedBy', select: 'firstName lastName role' });
   next();
 });
 

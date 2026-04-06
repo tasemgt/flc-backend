@@ -23,6 +23,7 @@ const consumerFormsRouter = require('./routes/consumerForms.routes')
 const nurseFormsRoutes = require('./routes/nurse-forms.routes');
 const directorFormsRoutes = require('./routes/director-forms.routes');
 const appointmentRoutes = require('./routes/appointment.routes');
+const notificationRoutes = require('./routes/notification.routes');
 const metaRoutes = require('./routes/meta.routes');
 
 
@@ -113,6 +114,7 @@ app.use('/api/v1/consumer-forms', consumerFormsRouter);
 app.use('/api/v1/nurse-forms', nurseFormsRoutes);
 app.use('/api/v1/director-forms', directorFormsRoutes);
 app.use('/api/v1/appointments', appointmentRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/meta', metaRoutes);
 
 // ─── 404 Handler ─────────────────────────────────────────────────────────────
