@@ -20,12 +20,11 @@ const employmentRoutes = require('./routes/employment.routes');
 const consumerRoutes = require('./routes/consumer.routes');
 // const consumerFormsRoutes = require('./routes/consumer-forms.routes');
 const consumerFormsRouter = require('./routes/consumerForms.routes')
-const nurseFormsRoutes = require('./routes/nurse-forms.routes');
-const directorFormsRoutes = require('./routes/director-forms.routes');
 const appointmentRoutes = require('./routes/appointment.routes');
 const notificationRoutes = require('./routes/notification.routes');
+const nurseFormsRoutes = require('./routes/nurseForms.routes')
+const directorFormsRoutes = require('./routes/directorForms.routes')
 const metaRoutes = require('./routes/meta.routes');
-
 
 const app = express();
 
