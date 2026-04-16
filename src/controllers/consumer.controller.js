@@ -1,7 +1,7 @@
 const Consumer = require('../models/consumer.model')
 const AppError = require('../utils/appError')
 const catchAsync = require('../utils/catchAsync')
-const { uploadToS3, getSignedUrl } = require('../utils/fileUpload')
+const { uploadToS3, getSignedUrl, getExtension } = require('../utils/fileUpload')
 
 const CONSUMER_SERVICES = [
   'Residential Support Services (RSS)',
@@ -94,7 +94,7 @@ exports.createConsumer = catchAsync(async (req, res, next) => {
     for (const field of DOC_FIELDS) {
       if (req.files[field]) {
         const file = req.files[field][0]
-        const key = `consumers/${req.user.agency._id}/${Date.now()}_${field}.pdf`
+        const key = `consumers/${req.user.agency._id}/${Date.now()}_${field}${getExtension(file.mimetype)}`
         try {
           const s3Key = await uploadToS3(file.buffer, key, file.mimetype)
           uploadedDocs[field] = {
@@ -191,7 +191,7 @@ exports.updateConsumer = catchAsync(async (req, res, next) => {
     for (const field of DOC_FIELDS) {
       if (req.files[field]) {
         const file = req.files[field][0]
-        const key = `consumers/${req.user.agency._id}/${Date.now()}_${field}.pdf`
+        const key = `consumers/${req.user.agency._id}/${Date.now()}_${field}${getExtension(file.mimetype)}`
         try {
           const s3Key = await uploadToS3(file.buffer, key, file.mimetype)
           consumer[field] = {

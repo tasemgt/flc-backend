@@ -3,10 +3,9 @@ const Employment = require('../models/employment.model');
 const Staff = require('../models/user/staff.model');
 const Agency = require('../models/agency.model');
 const AppError = require('../utils/appError');
-const { getSignedUrl } = require('../utils/fileUpload')
+const { getSignedUrl, uploadToS3, getExtension } = require('../utils/fileUpload');
 const catchAsync = require('../utils/catchAsync');
 const sendEmail = require('../utils/email');
-const { uploadToS3 } = require('../utils/fileUpload');
 
 // ─── Public: Submit Employment Application ────────────────────────────────────
 exports.applyEmployment = catchAsync(async (req, res, next) => {
@@ -36,9 +35,7 @@ exports.applyEmployment = catchAsync(async (req, res, next) => {
     for (const field of fileFields) {
       if (req.files[field]) {
         const file = req.files[field][0];
-        const key = `employment/${agency._id}/${Date.now()}_${field}${
-          file.mimetype === 'application/pdf' ? '.pdf' : '.jpg'
-        }`;
+        const key = `employment/${agency._id}/${Date.now()}_${field}${getExtension(file.mimetype)}`;
         // console.log(`Uploading file for field: ${field}`);
         try {
           const s3Key = await uploadToS3(file.buffer, key, file.mimetype);

@@ -11,12 +11,34 @@ const getS3 = () =>
     signatureVersion: 'v4', // Use v4 for better compatibility
   });
 
+// ─── Allowed MIME types ───────────────────────────────────────────────────────
+const ALLOWED_MIMETYPES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'application/msword',                                                          // .doc
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',    // .docx
+];
+
+// ─── Extension helper ─────────────────────────────────────────────────────────
+const MIME_TO_EXT = {
+  'application/pdf': '.pdf',
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'application/msword': '.doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+};
+
+exports.getExtension = (mimetype) => MIME_TO_EXT[mimetype] || '.bin';
+
 // ─── Multer (memory storage — files go straight to S3) ───────────────────────
-const pdfFilter = (req, file, cb) => {
-  if (file.mimetype === 'application/pdf') {
+const documentFilter = (req, file, cb) => {
+  if (ALLOWED_MIMETYPES.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new AppError('Only PDF files are allowed', 400), false);
+    cb(new AppError('Only PDF, Word documents (.doc/.docx), and image files (.jpg, .jpeg, .png) are allowed', 400), false);
   }
 };
 
@@ -28,23 +50,15 @@ const imageFilter = (req, file, cb) => {
   }
 };
 
-const anyFileFilter = (req, file, cb) => {
-  const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
-  if (allowed.includes(file.mimetype)) {
-    cb(null, true);
-  } else {
-    cb(new AppError('Only PDF and image files are allowed', 400), false);
-  }
-};
-
 /**
- * Multer middleware for uploading multiple named PDF fields.
+ * Multer middleware for uploading multiple named document fields.
+ * Accepts PDF, Word (.doc/.docx), and image (.jpg, .jpeg, .png) files.
  * @param {Array} fields - Array of { name, maxCount } objects
  */
 exports.multerPdf = (fields) => {
   const upload = multer({
     storage: multer.memoryStorage(),
-    fileFilter: pdfFilter,
+    fileFilter: documentFilter,
     limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
   });
   return upload.fields(fields);
@@ -64,14 +78,14 @@ exports.multerImage = (fieldName) => {
 };
 
 /**
- * Multer middleware for mixed file uploads (PDFs + images).
+ * Multer middleware for mixed file uploads (PDFs + Word docs + images).
  * Used for employment applications.
  * @param {Array} fields
  */
 exports.multerMixed = (fields) => {
   const upload = multer({
     storage: multer.memoryStorage(),
-    fileFilter: anyFileFilter,
+    fileFilter: documentFilter,
     limits: { fileSize: 10 * 1024 * 1024 },
   });
   return upload.fields(fields);
