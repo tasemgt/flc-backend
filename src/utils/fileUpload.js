@@ -152,11 +152,11 @@ exports.deleteFromS3 = async (key) => {
  * @param {string} key - S3 object key
  * @returns {string} - Pre-signed URL
  */
-exports.getSignedUrl = (key) => {
+exports.getSignedUrl = (key, expires = 900) => {
   const s3 = getS3()
   return s3.getSignedUrl('getObject', {
     Bucket: process.env.AWS_BUCKET_NAME,
     Key: key,
-    Expires: 900, // 15 minutes
+    Expires: expires,
   })
 };

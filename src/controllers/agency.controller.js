@@ -4,6 +4,7 @@ const AppError = require('../utils/appError');
 const catchAsync = require('../utils/catchAsync');
 const factory = require('../utils/handlerFactory');
 const sendEmail = require('../utils/email');
+const { uploadToS3, getSignedUrl, getExtension } = require('../utils/fileUpload');
 
 
 // ─── Public: Get Approved Agencies for Dropdown ───────────────────────────────   
@@ -179,6 +180,48 @@ exports.approveAgency = catchAsync(async (req, res, next) => {
     data: { agency, director },
   });
 });
+
+// ─── Director: Update Agency Settings (name + logo) ──────────────────────────
+exports.updateAgencySettings = catchAsync(async (req, res, next) => {
+  const agencyId = req.user.agency?._id?.toString()
+  if (!agencyId || agencyId !== req.params.id) {
+    return next(new AppError('You can only update your own agency settings', 403))
+  }
+
+  const agency = await Agency.findById(req.params.id)
+  if (!agency) return next(new AppError('Agency not found', 404))
+
+  if (req.body.name && req.body.name.trim()) {
+    agency.name = req.body.name.trim()
+  }
+
+  if (req.file) {
+    const ext = getExtension(req.file.mimetype)
+    // Use a fixed key so new uploads overwrite the old logo with no orphan files
+    const key = `agencies/${agency._id}/logo${ext}`
+    await uploadToS3(req.file.buffer, key, req.file.mimetype)
+    agency.logo = key
+  }
+
+  await agency.save({ validateBeforeSave: false })
+
+  // Return a 24-hour signed URL so the frontend can display it immediately
+  const logoUrl = agency.logo ? getSignedUrl(agency.logo, 86400) : null
+
+  res.status(200).json({ status: 'success', data: agency, logoUrl })
+})
+
+// ─── Director/Staff: Get Signed URL for Own Agency Logo ───────────────────────
+exports.getMyLogoUrl = catchAsync(async (req, res) => {
+  const agencyId = req.user.agency?._id
+  if (!agencyId) return res.status(200).json({ status: 'success', logoUrl: null })
+
+  const agency = await Agency.findById(agencyId, 'logo')
+  if (!agency?.logo) return res.status(200).json({ status: 'success', logoUrl: null })
+
+  const logoUrl = getSignedUrl(agency.logo, 86400) // 24-hour expiry
+  res.status(200).json({ status: 'success', logoUrl })
+})
 
 // ─── Admin: Update Agency ─────────────────────────────────────────────────────
 exports.updateAgency = factory.updateOne(Agency);

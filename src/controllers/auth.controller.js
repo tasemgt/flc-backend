@@ -52,7 +52,7 @@ exports.login = catchAsync(async (req, res, next) => {
     return next(new AppError('Please provide email and password', 400));
   }
 
-  const user = await User.findOne({ email }).select('+password').populate('agency', 'name location agencyId');
+  const user = await User.findOne({ email }).select('+password').populate('agency', 'name location agencyId logo');
 
   if (!user || !(await user.comparePassword(password, user.password))) {
     return next(new AppError('Incorrect email or password', 401));

@@ -17,6 +17,10 @@ const agencySchema = new mongoose.Schema(
       type: String,
       required: [true, 'Agency description is required'],
     },
+    logo: {
+      type: String,
+      default: null,
+    },
     approved: {
       type: Boolean,
       default: false,

@@ -19,7 +19,7 @@ const directorSchema = new mongoose.Schema({
 
 // Populate agency name whenever a director document is queried
 directorSchema.pre(/^find/, function (next) {
-  this.populate({ path: 'agency', select: 'name location' });
+  this.populate({ path: 'agency', select: 'name location logo' });
   next();
 });
 

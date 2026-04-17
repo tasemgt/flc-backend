@@ -17,7 +17,7 @@ const staffSchema = new mongoose.Schema({
 });
 
 staffSchema.pre(/^find/, function (next) {
-  this.populate({ path: 'agency', select: 'name location' });
+  this.populate({ path: 'agency', select: 'name location logo' });
   next();
 });
 
